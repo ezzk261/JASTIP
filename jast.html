@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JASTIP</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f7f6;color:#17221d}
+button,input,select{font:inherit}button{cursor:pointer;border:0}.wrap{max-width:1100px;margin:auto}
+header{background:#fff;border-bottom:1px solid #e5eae7;position:sticky;top:0;z-index:5}
+.nav{min-height:65px;padding:10px 16px;display:flex;align-items:center;gap:10px}.logo{font-size:24px;font-weight:900;color:#00a86b;margin-right:auto}
+.role{padding:9px 12px;border-radius:10px;background:#eef2f0;font-weight:800}.role.active{background:#00a86b;color:#fff}
+.cart{background:#00a86b;color:#fff;padding:10px 13px;border-radius:10px;font-weight:800}
+.hero{padding:25px 16px;background:linear-gradient(135deg,#e8fff5,#fff)}h1{margin:0 0 7px;font-size:30px}.muted{color:#6d7772}
+.search{margin-top:18px;background:#fff;border:1px solid #e0e6e3;border-radius:12px;padding:12px}.search input{border:0;outline:0;width:100%}
+.section{padding:20px 16px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:#fff;border:1px solid #e3e8e5;border-radius:15px;overflow:hidden}.pic{height:125px;background-size:cover;background-position:center}.body{padding:12px}.store{cursor:pointer}.food{margin-top:14px}.food .pic{height:145px}.add,.main{width:100%;padding:10px;border-radius:10px;background:#00a86b;color:#fff;font-weight:800;margin-top:9px}
+.tags{display:flex;gap:8px;overflow:auto;padding:12px 16px;background:#fff}.tag{white-space:nowrap;padding:9px 13px;border-radius:20px;background:#eef2f0;font-weight:700}.tag.active{background:#00a86b;color:#fff}
+.page{display:none}.page.active{display:block}
+.panel{background:#fff;border:1px solid #e2e8e5;border-radius:16px;padding:16px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#fff;border:1px solid #e2e8e5;border-radius:14px;padding:15px}.stat b{font-size:24px;display:block;margin-top:5px}
+.notice{background:#17221d;color:#fff;border-radius:15px;padding:16px;margin-bottom:14px}.notice small{color:#cbd5d0}
+.order{border:1px solid #e2e8e5;border-radius:13px;padding:14px;margin:10px 0}.actions{display:flex;gap:8px;margin-top:10px}.actions button{flex:1;padding:10px;border-radius:9px;font-weight:800}.accept{background:#00a86b;color:#fff}.reject{background:#fff0f0;color:#c33}.blue{background:#edf6ff;color:#1671c8}
+.modal-bg{display:none;position:fixed;inset:0;background:#0008;z-index:20;align-items:flex-end}.modal-bg.open{display:flex}.modal{background:#fff;width:min(600px,100%);max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px}.close{float:right;border-radius:50%;width:35px;height:35px}
+.field{width:100%;padding:12px;border:1px solid #dce3df;border-radius:10px;margin-top:8px;background:#fff}.payment{margin-top:15px}.empty{text-align:center;padding:25px;color:#69736e}
+.chat-list{height:300px;overflow:auto;background:#f5f7f6;border-radius:12px;padding:12px}
+.msg{max-width:78%;padding:9px 12px;border-radius:13px;margin:7px 0;line-height:1.35;font-size:14px}
+.msg.customer{background:#00a86b;color:#fff;margin-left:auto}.msg.courier{background:#fff;border:1px solid #e1e6e3}
+.chat-input{display:flex;gap:8px;margin-top:10px}.chat-input input{flex:1;padding:11px;border:1px solid #dce3df;border-radius:10px;outline:0}
+@media(max-width:750px){.grid{grid-template-columns:repeat(2,1fr)}.nav{flex-wrap:wrap}.logo{margin-right:0}.role{font-size:12px}.cart{font-size:12px}.stats{grid-template-columns:1fr 1fr 1fr}}
+@media(max-width:450px){.grid{gap:9px}.pic{height:105px}.food .pic{height:110px}.body{padding:9px}.stats{gap:6px}.stat{padding:10px;font-size:12px}.stat b{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="nav">
+<div class="logo">JASTIP.</div>
+<button class="role active" id="btnCustomer" onclick="switchPage('customer')">👤 Pelanggan</button>
+<button class="role" id="btnCourier" onclick="switchPage('courier')">🚴 Kurir</button>
+<button class="cart" onclick="openCart()">🛒 <span id="cartCount">0</span></button>
+</div></header>
+
+<div id="customerPage" class="page active">
+<section class="hero"><h1>Mau makan apa hari ini?</h1><div class="muted">Pesan makanan dari warung pilihan.</div><div class="search">🔎 <input id="search" placeholder="Cari makanan atau warung..." oninput="renderFoods()"></div></section>
+<div class="tags">
+<button class="tag active" onclick="setCat('Semua',this)">Semua</button><button class="tag" onclick="setCat('Nasi',this)">🍚 Nasi</button><button class="tag" onclick="setCat('Mie',this)">🍜 Mie</button><button class="tag" onclick="setCat('Ayam',this)">🍗 Ayam</button><button class="tag" onclick="setCat('Snack',this)">🍟 Snack</button><button class="tag" onclick="setCat('Minuman',this)">🥤 Minuman</button>
+</div>
+<section class="section"><h2>🏪 Warung Pilihan</h2><div class="grid" id="stores"></div></section>
+<section class="section"><h2>🍽️ Menu</h2><div class="grid" id="foods"></div></section>
+<section class="section">
+  <div class="panel" style="margin:0">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><h2 style="margin:0">💬 Chat Kurir</h2><div class="muted">Hubungi kurir tentang pesananmu.</div></div>
+      <span id="customerChatBadge" style="display:none;background:#ff3b30;color:#fff;border-radius:20px;padding:4px 8px;font-size:11px;font-weight:800">Baru</span>
+    </div>
+    <button class="main" style="margin-top:12px" onclick="openCustomerChat()">Buka Chat</button>
+  </div>
+</section>
+</div>
+
+<div id="courierPage" class="page">
+<section class="section">
+<div style="display:flex;justify-content:space-between;align-items:center"><div><h2>🚴 Dashboard Kurir</h2><div class="muted">Panel khusus kurir</div></div><button class="main" style="width:auto" onclick="switchPage('customer')">← Pelanggan</button></div>
+<div class="stats" style="margin-top:15px"><div class="stat">Baru<b id="newCount">0</b></div><div class="stat">Proses<b id="activeCount">0</b></div><div class="stat">Selesai<b id="doneCount">0</b></div></div>
+<div class="notice" style="margin-top:15px"><b>🔔 Panel Notifikasi Kurir</b><div><small id="courierNotice">Belum ada pesanan baru.</small></div></div>
+<div class="panel"><h3>📦 Pesanan Masuk</h3><div id="orders"></div></div>
+<div class="panel"><h3>💬 Chat dengan Pelanggan</h3><div id="courierChatPreview" class="muted">Belum ada pesan.</div><button class="main" style="margin-top:10px" onclick="openCourierChat()">Buka Chat</button></div>
+</section>
+</div>
+</div>
+
+<div id="modalBg" class="modal-bg" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal"></div></div>
+
+<script>
+const shopImgs=[
+"https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=700&q=80",
+"https://images.unsplash.com/photo-1552566626-52f8b828add9?auto=format&fit=crop&w=700&q=80",
+"https://images.unsplash.com/photo-1579684947550-22e945225d9a?auto=format&fit=crop&w=700&q=80",
+"https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=700&q=80"];
+const foodImgs=[
+"https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=600&q=80",
+"https://images.unsplash.com/photo-1516685018646-549d72d2c5d8?auto=format&fit=crop&w=600&q=80",
+"https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&w=600&q=80",
+"https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80",
+"https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=600&q=80",
+"https://images.unsplash.com/photo-1565299507177-b0ac66763828?auto=format&fit=crop&w=600&q=80",
+"https://images.unsplash.com/photo-1559847844-5315695dadae?auto=format&fit=crop&w=600&q=80",
+"https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=600&q=80"];
+const shops=[
+{name:"Warung Bu Sari",foods:[["Nasi Ayam Geprek",18000,"Ayam"],["Nasi Goreng",16000,"Nasi"],["Mie Goreng",15000,"Mie"],["Es Teh",5000,"Minuman"]]},
+{name:"Kedai Rasa Nusantara",foods:[["Ayam Bakar",22000,"Ayam"],["Nasi Rendang",25000,"Nasi"],["Mie Ayam",18000,"Mie"],["Pisang Goreng",12000,"Snack"]]},
+{name:"Warung Seblak Teh Ina",foods:[["Seblak Komplit",17000,"Mie"],["Ceker Mercon",16000,"Ayam"],["Cireng",12000,"Snack"],["Es Jeruk",7000,"Minuman"]]},
+{name:"Dapur Kampung",foods:[["Nasi Liwet",20000,"Nasi"],["Ayam Kremes",21000,"Ayam"],["Mie Tek-Tek",16000,"Mie"],["Tahu Crispy",10000,"Snack"]]}];
+let category="Semua",cart=[];
+
+function money(n){return "Rp"+n.toLocaleString("id-ID")}
+function switchPage(page){
+ document.getElementById("customerPage").classList.toggle("active",page==="customer");
+ document.getElementById("courierPage").classList.toggle("active",page==="courier");
+ document.getElementById("btnCustomer").classList.toggle("active",page==="customer");
+ document.getElementById("btnCourier").classList.toggle("active",page==="courier");
+ if(page==="courier")renderCourier();
+ window.scrollTo(0,0);
+}
+function setCat(c,b){category=c;document.querySelectorAll(".tag").forEach(x=>x.classList.remove("active"));b.classList.add("active");renderFoods()}
+function allFoods(){return shops.flatMap((s,si)=>s.foods.map((f,fi)=>({name:f[0],price:f[1],cat:f[2],shop:s.name,img:foodImgs[(si*4+fi)%foodImgs.length]})))}
+function renderStores(){document.getElementById("stores").innerHTML=shops.map((s,i)=>`<div class="card store" onclick="openShop(${i})"><div class="pic" style="background-image:url('${shopImgs[i]}')"></div><div class="body"><b>${s.name}</b><div class="muted" style="margin-top:6px">⭐ 4.${6+i} • ${i+1}.2 km</div></div></div>`).join("")}
+function renderFoods(){
+ let q=document.getElementById("search").value.toLowerCase();
+ let f=allFoods().filter(x=>(category==="Semua"||x.cat===category)&&(x.name.toLowerCase().includes(q)||x.shop.toLowerCase().includes(q)));
+ document.getElementById("foods").innerHTML=f.map(x=>`<div class="card food"><div class="pic" style="background-image:url('${x.img}')"></div><div class="body"><b>${x.name}</b><div class="muted" style="margin:5px 0">${x.shop}</div><strong>${money(x.price)}</strong><button class="add" onclick='addCart(${JSON.stringify(x)})'>+ Tambah</button></div></div>`).join("")||'<div class="empty">Menu tidak ditemukan.</div>'
+}
+function openShop(i){let s=shops[i];document.getElementById("modal").innerHTML=`<button class="close" onclick="closeModal()">✕</button><h2>${s.name}</h2>${s.foods.map((f,j)=>`<div style="display:flex;gap:10px;align-items:center;border-top:1px solid #eee;padding:12px 0"><img src="${foodImgs[i*4+j]}" style="width:70px;height:60px;object-fit:cover;border-radius:9px"><div style="flex:1"><b>${f[0]}</b><div>${money(f[1])}</div></div><button class="add" style="width:auto;margin:0" onclick='addCart(${JSON.stringify({name:f[0],price:f[1],cat:f[2],shop:s.name,img:foodImgs[i*4+j]})})'>+</button></div>`).join("")}`;openModal()}
+function addCart(x){let a=cart.find(y=>y.name===x.name&&y.shop===x.shop);a?a.qty++:cart.push({...x,qty:1});document.getElementById("cartCount").textContent=cart.reduce((a,b)=>a+b.qty,0);alert("Ditambahkan ke keranjang")}
+function openCart(){
+ let total=cart.reduce((a,b)=>a+b.price*b.qty,0);
+ document.getElementById("modal").innerHTML=`<button class="close" onclick="closeModal()">✕</button><h2>🛒 Keranjang</h2>${cart.length?cart.map((x,i)=>`<div style="display:flex;justify-content:space-between;border-top:1px solid #eee;padding:10px 0"><div><b>${x.name}</b><div class="muted">${x.shop}</div></div><div><button onclick="qty(${i},-1)">−</button> ${x.qty} <button onclick="qty(${i},1)">+</button></div></div>`).join("")+
+`<input id="customerName" class="field" placeholder="Nama lengkap">
+<select id="major" class="field" onchange="updateClasses()"><option value="">Pilih Jurusan</option><option>TKJ</option><option>TPM</option><option>TO</option><option>TL</option></select>
+<select id="className" class="field" disabled><option>Pilih jurusan terlebih dahulu</option></select>
+<select id="payment" class="field"><option>QRIS</option><option>DANA / E-Wallet</option><option>Transfer Bank</option><option>COD</option></select>
+<div style="display:flex;justify-content:space-between;margin-top:15px"><b>Total + ongkir</b><b>${money(total+10000)}</b></div><button class="main" onclick="checkout()">Bayar & Pesan</button>`
+:'<div class="empty">Keranjang masih kosong.</div>'}`;
+openModal()
+}
+function updateClasses(){let m=document.getElementById("major").value,c=document.getElementById("className");if(!m){c.disabled=true;c.innerHTML="<option>Pilih jurusan terlebih dahulu</option>";return}c.disabled=false;c.innerHTML='<option value="">Pilih Kelas</option>'+["X","XI","XII"].flatMap(g=>Array.from({length:6},(_,i)=>`<option>${g} ${m} ${i+1}</option>`)).join("")}
+function qty(i,n){cart[i].qty+=n;if(cart[i].qty<=0)cart.splice(i,1);document.getElementById("cartCount").textContent=cart.reduce((a,b)=>a+b.qty,0);openCart()}
+function getOrders(){try{return JSON.parse(localStorage.getItem("jastip_orders")||"[]")}catch(e){return[]}}
+function saveOrders(x){localStorage.setItem("jastip_orders",JSON.stringify(x))}
+function checkout(){
+ let name=document.getElementById("customerName").value.trim(),major=document.getElementById("major").value,cls=document.getElementById("className").value,pay=document.getElementById("payment").value;
+ if(!name||!major||!cls){alert("Lengkapi nama, jurusan, dan kelas.");return}
+ let total=cart.reduce((a,b)=>a+b.price*b.qty,0)+10000,id="JST"+Date.now().toString().slice(-6);
+ let orders=getOrders();orders.push({id,total,payment:pay,status:"Mencari kurir",customerName:name,major,className:cls,address:"Rumah • Jakarta",items:cart.map(x=>({...x}))});saveOrders(orders);
+ cart=[];document.getElementById("cartCount").textContent=0;closeModal();alert("Pesanan "+id+" berhasil dibuat dan masuk ke Panel Notifikasi Kurir.");renderCourier()
+}
+function renderCourier(){
+ let o=getOrders(),n=o.filter(x=>x.status==="Mencari kurir").length,a=o.filter(x=>["Kurir menerima pesanan","Mengambil makanan","Dalam perjalanan"].includes(x.status)).length,d=o.filter(x=>x.status==="Selesai").length;
+ document.getElementById("newCount").textContent=n;document.getElementById("activeCount").textContent=a;document.getElementById("doneCount").textContent=d;
+ document.getElementById("courierNotice").textContent=n?`🔴 Ada ${n} pesanan baru!`:(a?`Ada ${a} pesanan yang sedang diproses.`:"Belum ada pesanan baru.");
+ document.getElementById("orders").innerHTML=o.length?o.slice().reverse().map((x,r)=>{let i=o.length-1-r,act="";
+ if(x.status==="Mencari kurir")act=`<div class="actions"><button class="accept" onclick="statusOrder(${i},'Kurir menerima pesanan')">Terima</button><button class="reject" onclick="statusOrder(${i},'Mencari kurir')">Tolak</button></div>`;
+ else if(x.status==="Kurir menerima pesanan")act=`<div class="actions"><button class="accept" onclick="statusOrder(${i},'Mengambil makanan')">Sudah Ambil Makanan</button></div>`;
+ else if(x.status==="Mengambil makanan")act=`<div class="actions"><button class="blue" onclick="statusOrder(${i},'Dalam perjalanan')">Mulai Antar</button></div>`;
+ else if(x.status==="Dalam perjalanan")act=`<div class="actions"><button class="accept" onclick="statusOrder(${i},'Selesai')">Pesanan Sampai</button></div>`;
+ return `<div class="order"><b>#${x.id}</b> • ${money(x.total)}<div style="margin-top:7px">👤 ${x.customerName}<br>🏫 ${x.className} • ${x.major}<br>📍 ${x.address}<br>💳 ${x.payment}<br>📌 ${x.status}</div><div class="muted" style="margin-top:7px">${x.items.map(y=>y.name+" ×"+y.qty).join(", ")}</div>${act}</div>`}).join(""):'<div class="empty">Belum ada pesanan.</div>'
+}
+function statusOrder(i,s){let o=getOrders();o[i].status=s;saveOrders(o);renderCourier()}
+function getChat(){try{return JSON.parse(localStorage.getItem("jastip_chat")||"[]")}catch(e){return[]}}
+function saveChat(x){localStorage.setItem("jastip_chat",JSON.stringify(x))}
+function openCustomerChat(){
+ let messages=getChat();
+ document.getElementById("modal").innerHTML=`<button class="close" onclick="closeModal()">✕</button><h2>💬 Chat JASTIP</h2>
+ <div class="muted" style="margin-bottom:10px">Chat langsung antara pelanggan dan kurir.</div>
+ <div class="chat-list" id="chatList">${messages.length?messages.map(m=>`<div class="msg ${m.from}">${m.text}<div style="font-size:10px;opacity:.7;margin-top:3px">${m.time}</div></div>`).join(""):'<div class="empty">Belum ada pesan. Mulai chat dengan kurir.</div>'}</div>
+ <div class="chat-input"><input id="chatText" placeholder="Tulis pesan..." onkeydown="if(event.key==='Enter')sendChat()"><button class="main" style="width:auto" onclick="sendChat()">Kirim</button></div>`;
+ openModal();
+}
+function sendChat(){
+ let input=document.getElementById("chatText"),text=input?.value.trim();if(!text)return;
+ let c=getChat();c.push({from:"customer",text,time:new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})});saveChat(c);openCustomerChat();updateChatPreview();updateCustomerChatBadge();
+}
+function sendCourierChat(){
+ let input=document.getElementById("chatText"),text=input?.value.trim();if(!text)return;
+ let c=getChat();c.push({from:"courier",text,time:new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})});saveChat(c);openCourierChat();updateChatPreview();updateCustomerChatBadge();
+}
+function updateCustomerChatBadge(){
+  const c=getChat(),last=c[c.length-1],badge=document.getElementById("customerChatBadge");
+  if(!badge)return;
+  const unread=last&&last.from==="courier";
+  badge.style.display=unread?"inline-block":"none";
+}
+function updateChatPreview(){
+ let c=getChat(),last=c[c.length-1];
+ const el=document.getElementById("courierChatPreview");
+ if(el)el.textContent=last?(last.from==="customer"?"Pelanggan: ":"Kurir: ")+last.text:"Belum ada pesan.";
+}
+function openCourierChat(){
+ let messages=getChat();
+ document.getElementById("modal").innerHTML=`<button class="close" onclick="closeModal()">✕</button><h2>💬 Chat dengan Pelanggan</h2>
+ <div class="chat-list" id="chatList">${messages.length?messages.map(m=>`<div class="msg ${m.from}">${m.text}<div style="font-size:10px;opacity:.7;margin-top:3px">${m.time}</div></div>`).join(""):'<div class="empty">Belum ada pesan.</div>'}</div>
+ <div class="chat-input">
+   <input id="courierChatText" placeholder="Ketik balasan..." onkeydown="if(event.key==='Enter')sendCourierReply()">
+   <button class="main" style="width:auto" onclick="sendCourierReply()">Kirim</button>
+ </div>`;
+ openModal();
+}
+function sendCourierReply(){
+ const input=document.getElementById("courierChatText");
+ const text=input ? input.value.trim() : "";
+ if(!text)return;
+ const c=getChat();
+ c.push({from:"courier",text,time:new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"})});
+ saveChat(c);
+ openCourierChat();
+ updateChatPreview();
+ updateCustomerChatBadge();
+}
+function openModal(){document.getElementById("modalBg").classList.add("open")}
+function closeModal(){document.getElementById("modalBg").classList.remove("open")}
+renderStores();renderFoods();renderCourier();updateChatPreview();updateCustomerChatBadge();
+</script>
+</body>
+</html>
